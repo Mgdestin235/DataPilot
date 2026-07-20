@@ -1,0 +1,9 @@
+anthropic
+streamlit
+pandas
+numpy
+scikit-learn
+openpyxl
+python-pptx
+matplotlib
+xlsxwriter
