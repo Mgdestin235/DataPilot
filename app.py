@@ -14,6 +14,7 @@ import streamlit as st
 import claude_client as cc
 import export
 import pipeline
+import storage
 
 st.set_page_config(page_title="DataPilot", page_icon="📊", layout="wide")
 
@@ -48,6 +49,21 @@ with st.sidebar:
         value=st.session_state.objectif,
         placeholder="Ex. : prédire les ventes du prochain trimestre",
     )
+
+    mongo_uri = st.text_input(
+        "URI MongoDB (optionnel)",
+        value=os.environ.get("MONGODB_URI", ""),
+        type="password",
+        help="Ex. mongodb+srv://user:motdepasse@cluster.mongodb.net — "
+        "laissez vide pour un historique stocké en local.",
+    )
+    stockage = storage.Stockage(mongo_uri)
+    if stockage.mode == "mongodb":
+        st.success("Historique : MongoDB connecté")
+    elif mongo_uri and stockage.erreur:
+        st.warning("MongoDB inaccessible — repli sur l'historique local.")
+    else:
+        st.caption("Historique : stockage local (fichier JSON)")
 
     fichier = st.file_uploader("Fichier de données", type=["xlsx", "xls", "csv"])
 
@@ -110,7 +126,9 @@ if st.session_state.df is None:
     )
     st.stop()
 
-onglets = st.tabs(["🔍 Diagnostic", "🤖 Analyse IA", "🧹 Nettoyage", "📈 Prédiction", "💬 Chat", "📤 Exports"])
+onglets = st.tabs(
+    ["🔍 Diagnostic", "🤖 Analyse IA", "🧹 Nettoyage", "📈 Prédiction", "💬 Chat", "📤 Exports", "🗂️ Historique"]
+)
 
 # ---------------------------------------------------------------- 1. Diagnostic
 with onglets[0]:
@@ -263,3 +281,45 @@ with onglets[5]:
         file_name="datapilot_presentation.pptx",
         mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
     )
+
+# ---------------------------------------------------------------- 7. Historique
+with onglets[6]:
+    st.subheader("Historique des analyses")
+    st.caption(f"Stockage actif : {'MongoDB' if stockage.mode == 'mongodb' else 'fichier local'}")
+
+    if st.button("💾 Sauvegarder l'analyse actuelle"):
+        res = st.session_state.resultat_modele
+        stockage.sauvegarder({
+            "objectif": st.session_state.objectif,
+            "lignes": int(df_actif().shape[0]),
+            "colonnes": list(df_actif().columns),
+            "insights": st.session_state.insights,
+            "journal": st.session_state.journal,
+            "metriques": res["metriques"] if res else None,
+            "cible": res["cible"] if res else None,
+            "interpretation": st.session_state.interpretation,
+        })
+        st.success("Analyse sauvegardée.")
+
+    analyses = stockage.lister()
+    if not analyses:
+        st.info("Aucune analyse sauvegardée pour le moment.")
+    for a in analyses:
+        date_courte = str(a.get("date", ""))[:16].replace("T", " ")
+        titre = a.get("objectif") or "Analyse sans objectif"
+        with st.expander(f"{date_courte} — {titre} ({a.get('lignes', '?')} lignes)"):
+            if a.get("metriques"):
+                st.write("**Modèle** (cible :", a.get("cible"), ") :", a["metriques"])
+            if a.get("journal"):
+                st.write("**Nettoyage :**")
+                for ligne in a["journal"]:
+                    st.write("•", ligne)
+            if a.get("insights"):
+                st.markdown("**Insights :**")
+                st.markdown(a["insights"])
+            if a.get("interpretation"):
+                st.markdown("**Interprétation du modèle :**")
+                st.markdown(a["interpretation"])
+            if st.button("🗑️ Supprimer", key=f"del_{a['_id']}"):
+                stockage.supprimer(a["_id"])
+                st.rerun()

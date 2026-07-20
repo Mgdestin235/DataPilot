@@ -7,3 +7,5 @@ openpyxl
 python-pptx
 matplotlib
 xlsxwriter
+pymongo
+qrcode

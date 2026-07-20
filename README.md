@@ -21,6 +21,27 @@ Excel / CSV  →  Diagnostic qualité  →  Analyse IA (Claude)
    toutes les dépendances, et crée un raccourci **DataPilot** sur le bureau
 4. Lancez l'application depuis le raccourci du bureau
 
+## Utilisation sur téléphone Android 📱
+
+1. Sur le PC, lancez **`Lancer_DataPilot_Telephone.bat`** : il affiche une adresse
+   et un QR code
+2. Connectez le téléphone au **même Wi-Fi** que le PC, scannez le QR code
+   (ou tapez l'adresse dans Chrome)
+3. Menu Chrome **⋮ → « Ajouter à l'écran d'accueil »** : DataPilot s'installe
+   comme une application avec sa propre icône
+
+## Base de données MongoDB 🗄️
+
+L'onglet **Historique** sauvegarde vos analyses (objectif, insights, nettoyage,
+métriques du modèle, interprétation) :
+
+- **Sans configuration** : historique stocké en local (`historique_local.json`)
+- **Avec MongoDB** : collez votre URI de connexion dans la barre latérale
+  (champ « URI MongoDB ») ou définissez la variable d'environnement `MONGODB_URI`.
+  Compatible MongoDB local (`mongodb://localhost:27017`) et MongoDB Atlas cloud
+  (`mongodb+srv://user:motdepasse@cluster.mongodb.net`). Base : `datapilot`,
+  collection : `analyses`.
+
 ## Lancement
 
 1. Double-cliquez sur `Lancer_DataPilot.bat` (ou le raccourci bureau)
