@@ -1,0 +1,67 @@
+:root {
+  --bg: #f5f7fb;
+  --card: #fff;
+  --ink: #1b2437;
+  --muted: #6b7690;
+  --line: #dfe4ee;
+  --brand: #2b5fd9;
+  --brand-ink: #fff;
+  --ok: #17803d;
+  --warn: #b45309;
+  --err: #b42318;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1420;
+    --card: #181f30;
+    --ink: #e8ecf5;
+    --muted: #93a0bd;
+    --line: #2a3350;
+    --brand: #5b8cff;
+    --brand-ink: #0b1020;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --err: #f87171;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.layout { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+.side { background: var(--card); border-right: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.main { padding: 24px; min-width: 0; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid var(--line); } .main { padding: 16px; } }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+h3 { font-size: 15px; margin: 18px 0 8px; }
+.muted { color: var(--muted); font-size: 13px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+input[type=text], input[type=password], textarea, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+textarea { resize: vertical; min-height: 64px; }
+button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--brand); }
+button.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 600; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.tab { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 10px 14px; color: var(--muted); }
+.tab.on { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.metric { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.metric b { display: block; font-size: 22px; }
+.table-wrap { overflow: auto; max-height: 420px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--card); }
+.md p { margin: 0 0 10px; } .md ul, .md ol { padding-left: 22px; margin: 0 0 10px; } .md h1,.md h2,.md h3 { font-size: 16px; margin: 14px 0 6px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; background: var(--card); }
+.check input { margin-top: 4px; }
+.bar { height: 10px; background: var(--brand); border-radius: 5px; }
+.barrow { display: grid; grid-template-columns: 160px 1fr 50px; gap: 10px; align-items: center; margin-bottom: 6px; font-size: 13px; }
+.chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.msg { padding: 10px 14px; border-radius: 12px; max-width: 85%; }
+.msg.user { align-self: flex-end; background: var(--brand); color: var(--brand-ink); }
+.msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
+.hist { border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin-bottom: 10px; padding: 10px 14px; }
+.hist summary { cursor: pointer; font-weight: 600; }
