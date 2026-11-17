@@ -19,6 +19,19 @@ export async function lireFichier(file: File): Promise<Table> {
     });
     return cleanTable(columns, rows);
   }
+  if (nom.endsWith(".json")) {
+    let j: unknown;
+    try { j = JSON.parse((await file.text()).replace(/^﻿/, "")); } catch { throw new Error("JSON invalide."); }
+    const arr = Array.isArray(j) ? j : j && typeof j === "object" ? Object.values(j as object).find(Array.isArray) : null;
+    if (!Array.isArray(arr) || !arr.length || typeof arr[0] !== "object") throw new Error("Le JSON doit contenir un tableau d'objets.");
+    const columns = [...new Set(arr.slice(0, 500).flatMap((o) => Object.keys(o as object)))];
+    const rows = arr.map((o) => {
+      const r: Row = {};
+      for (const c of columns) { const v = (o as Record<string, unknown>)[c]; r[c] = v === undefined || v === null || v === "" ? null : typeof v === "number" || typeof v === "string" ? v : JSON.stringify(v); }
+      return r;
+    });
+    return cleanTable(columns, rows);
+  }
   if (nom.endsWith(".xlsx")) {
     const ExcelJS = (await import("exceljs")).default;
     const wb = new ExcelJS.Workbook();
@@ -43,7 +56,7 @@ export async function lireFichier(file: File): Promise<Table> {
     });
     return cleanTable(columns, rows);
   }
-  throw new Error("Format non pris en charge : utilisez .csv ou .xlsx");
+  throw new Error("Format non pris en charge : utilisez .csv, .xlsx ou .json");
 }
 
 function telecharger(blob: Blob, nom: string) {
@@ -55,7 +68,7 @@ function telecharger(blob: Blob, nom: string) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-export async function exportExcel(table: Table, journal: string[], predictions: Table | null) {
+export async function exportExcel(table: Table, journal: string[], predictions: Table | null, extras: { nom: string; t: Table }[] = []) {
   const ExcelJS = (await import("exceljs")).default;
   const wb = new ExcelJS.Workbook();
   const feuille = (nom: string, t: Table) => {
@@ -69,6 +82,7 @@ export async function exportExcel(table: Table, journal: string[], predictions: 
     rows: (journal.length ? journal : ["Aucune transformation appliquée"]).map((j) => ({ Transformation: j })),
   });
   if (predictions) feuille("Predictions", predictions);
+  extras.forEach((e) => feuille(e.nom, e.t));
   const buf = await wb.xlsx.writeBuffer();
   telecharger(
     new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
