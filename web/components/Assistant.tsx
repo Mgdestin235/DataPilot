@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Ic } from "./Icon";
 import { useApp, type Msg } from "@/lib/store";
 import { COMMANDES } from "@/lib/intent";
 import { Md, Visuels, telecharger, useCopie } from "./Common";
@@ -26,7 +27,7 @@ function Message({ m }: { m: Msg }) {
           <div className="msg-pied">
             <span className="muted">{meta?.fournisseur} · {meta?.modele} · {meta?.latenceMs} ms{meta?.usage?.total ? ` · ${meta.usage.total} jetons` : ""}</span>
             <span className="row" style={{ gap: 4, margin: 0 }}>
-              <button className="mini" onClick={() => copier(m.id, m.content)}>{ok === m.id ? "Copié ✓" : "Copier"}</button>
+              <button className="mini" onClick={() => copier(m.id, m.content)}>{ok === m.id ? "Copié" : "Copier"}</button>
               <button className="mini" onClick={() => telecharger(`# Réponse DataPilot IA\n\n${m.content}\n\n---\nPériode : ${meta?.periode}\nSources : ${meta?.sources?.join(" ; ")}\n`, "reponse-datapilot.md")}>Exporter</button>
             </span>
           </div>
@@ -47,7 +48,7 @@ export function Assistant({ plein = false, onClose }: { plein?: boolean; onClose
   return (
     <section className={`assistant ${plein ? "plein" : ""}`} aria-label="Assistant DataPilot IA">
       <div className="as-tete">
-        <div className="as-avatar" aria-hidden>✦</div>
+        <div className="as-avatar" aria-hidden><Ic n="sparkles" s={22} /></div>
         <div style={{ flex: 1, minWidth: 0 }}><b className="as-nom">DataPilot IA</b><div className="muted">Assistant d&apos;analyse et d&apos;aide à la décision</div></div>
         {!plein && vue !== "assistant" && <button className="mini" onClick={() => aller("assistant")} aria-label="Plein écran" title="Plein écran">⤢</button>}
         {plein && vue === "assistant" && <button className="mini" onClick={() => aller("dashboard")} aria-label="Réduire" title="Réduire">⤡</button>}
@@ -68,7 +69,7 @@ export function Assistant({ plein = false, onClose }: { plein?: boolean; onClose
 
       <div className="as-pied">
         {!chargement && S.conversation.length === 0 && (
-          <div className="cmds">{COMMANDES.map((c) => <button key={c.id} className="cmd" disabled={sansDonnees} onClick={() => poser(c.question, c.id)}><span aria-hidden>{c.icone}</span>{c.libelle}</button>)}</div>
+          <div className="cmds">{COMMANDES.map((c) => <button key={c.id} className="cmd" disabled={sansDonnees} onClick={() => poser(c.question, c.id)}><Ic n={c.icone} />{c.libelle}</button>)}</div>
         )}
         {!chargement && S.conversation.length > 0 && base && (
           <div className="sugg">{suggestions(S).map((s) => <button key={s} className="chip" onClick={() => poser(s)}>{s}</button>)}</div>
@@ -76,7 +77,7 @@ export function Assistant({ plein = false, onClose }: { plein?: boolean; onClose
         <div className="saisie">
           <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder={sansDonnees ? "Importez des données pour discuter…" : "Posez votre question ici…"} aria-label="Votre question" disabled={sansDonnees}
             onKeyDown={(e) => e.key === "Enter" && envoyer()} />
-          {chargement ? <button className="stop" onClick={interrompre} aria-label="Interrompre la génération">■ Stop</button> : <button className="primary envoi" onClick={envoyer} disabled={!q.trim() || sansDonnees} aria-label="Envoyer">➤</button>}
+          {chargement ? <button className="stop" onClick={interrompre} aria-label="Interrompre la génération"><Ic n="stop" m />Stop</button> : <button className="primary envoi" onClick={envoyer} disabled={!q.trim() || sansDonnees} aria-label="Envoyer">➤</button>}
         </div>
         {S.conversation.length > 0 && !chargement && <button className="lien" onClick={() => { if (confirm("Effacer l'historique de conversation de ce projet ?")) viderConversation(); }}>Effacer la conversation</button>}
       </div>

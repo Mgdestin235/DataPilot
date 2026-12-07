@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
+import { Ic } from "./Icon";
 import { construireFaits, type Decision } from "@/lib/facts";
 import { useApp, type Meta } from "@/lib/store";
 import { correlations, decrire, detecterAnomalies, grouper, histogramme, serieMensuelle, valeursDistinctes, variationPct, r1 } from "@/lib/stats";
@@ -34,11 +35,11 @@ export function Statistiques() {
   };
   return (
     <>
-      <Titre sous="Tous les chiffres sont calculés de façon déterministe ; l'IA ne fait que les expliquer." actions={<><button className="primary" onClick={marquerAnalyse}>▶ Lancer l&apos;analyse statistique</button><button onClick={expliquer} disabled={att}>{att ? "L'IA rédige…" : "✦ Expliquer avec l'IA"}</button></>}>Analyse statistique</Titre>
+      <Titre sous="Tous les chiffres sont calculés de façon déterministe ; l'IA ne fait que les expliquer." actions={<><button className="primary" onClick={marquerAnalyse}><Ic n="play" m />Lancer l&apos;analyse statistique</button><button onClick={expliquer} disabled={att}>{att ? "L'IA rédige…" : <><Ic n="sparkles" m />Expliquer avec l'IA</>}</button></>}>Analyse statistique</Titre>
       <BarreFiltres />
       {S.analyseLe && <p className="muted">Dernière analyse validée : {new Date(S.analyseLe).toLocaleString("fr-FR")}</p>}
       {err && <div className="alerte err" role="alert">{err}</div>}
-      {S.insights && <div className="card ia"><h2>✦ Lecture par l&apos;IA</h2><Md>{S.insights}</Md><MetaLigne m={meta} /></div>}
+      {S.insights && <div className="card ia"><h2><Ic n="sparkles" m />Lecture par l&apos;IA</h2><Md>{S.insights}</Md><MetaLigne m={meta} /></div>}
       <h2>Statistiques descriptives</h2>
       <p className="muted">Source : {actif.rows.length} lignes filtrées · méthode : moyenne, écart-type (n−1), quartiles par interpolation linéaire.</p>
       <Tableau colonnes={["Colonne", "n", "Manquantes", "Moyenne", "Écart-type", "Min", "Q25", "Médiane", "Q75", "Max"]} lignes={descs.map((d) => [d.colonne, d.n, d.manquantes, d.moyenne, d.ecartType, d.min, d.q25, d.mediane, d.q75, d.max])} />
@@ -72,7 +73,7 @@ export function Visualisation() {
   const xsAll = periodes.map((p) => p.x);
   return (
     <>
-      <Titre sous="Les filtres sont partagés avec le tableau de bord. Les prévisions sont tracées en pointillés." actions={<button onClick={() => zone.current && exporterGraphique(zone.current, `datapilot-${type}`)}>⬇ Exporter en PNG</button>}>Visualisation</Titre>
+      <Titre sous="Les filtres sont partagés avec le tableau de bord. Les prévisions sont tracées en pointillés." actions={<button onClick={() => zone.current && exporterGraphique(zone.current, `datapilot-${type}`)}><Ic n="download" m />Exporter en PNG</button>}>Visualisation</Titre>
       <BarreFiltres />
       <div className="card">
         <div className="row">
@@ -112,14 +113,14 @@ export function Predictions() {
       <BarreFiltres />
       <div className="grille2">
         <section className="card">
-          <h2>🌲 Régression / Classification</h2>
+          <h2><Ic n="tree" m />Régression / Classification</h2>
           <p className="muted">RandomForest (60 arbres), découpage 80/20, importance par permutation. Type détecté selon la cible.</p>
           <label htmlFor="cb">Variable cible</label><select id="cb" value={c} onChange={(e) => { setCible(e.target.value); setPrep({ target: e.target.value }); }}>{actif.columns.map((x) => <option key={x}>{x}</option>)}</select>
           <div className="row" style={{ marginTop: 10 }}><button className="primary" onClick={() => lancerModele(c)}>Entraîner le modèle</button></div>
           {S.erreurs.prediction && !p && <div className="alerte err">{S.erreurs.prediction}</div>}
         </section>
         <section className="card">
-          <h2>🔮 Prévision de série temporelle</h2>
+          <h2><Ic n="trend" m />Prévision de série temporelle</h2>
           <p className="muted">Lissage exponentiel double de Holt sur la série mensuelle de « {cols.target ?? "—"} ». Validation hors échantillon sur les dernières périodes.</p>
           <label htmlFor="hz">Horizon (mois)</label><select id="hz" value={h} onChange={(e) => setH(+e.target.value)}>{[1, 2, 3, 4, 6, 9, 12].map((x) => <option key={x}>{x}</option>)}</select>
           <div className="row" style={{ marginTop: 10 }}><button className="primary" onClick={() => lancerPrevision(h)}>Lancer la prévision</button></div>
@@ -146,7 +147,7 @@ export function Predictions() {
         </section>
       )}
       <section className="card">
-        <h2>⚠️ Détection d&apos;anomalies</h2>
+        <h2><Ic n="alert" m />Détection d&apos;anomalies</h2>
         <p className="muted">Méthode IQR (1,5) sur chaque colonne numérique — {an.reduce((s, a) => s + a.nombre, 0)} valeurs atypiques.</p>
         {an.length ? <Tableau colonnes={["Colonne", "Nombre", "Seuil bas", "Seuil haut", "Exemples (ligne : valeur)"]} lignes={an.map((a) => [a.colonne, a.nombre, a.seuilBas, a.seuilHaut, a.exemples.map((e) => `${e.ligne} : ${e.valeur}`).join(" ; ")])} /> : <p>Aucune anomalie détectée.</p>}
       </section>
@@ -172,11 +173,11 @@ export function Interpretation() {
       <Titre sous="L'IA explique les résultats déjà calculés : qualité, facteurs, limites, fiabilité.">Interprétation</Titre>
       <div className="card">
         <div className="row"><label className="inline">Résultat à interpréter <select value={cible} onChange={(e) => setCible(e.target.value as typeof cible)}><option value="facteurs">Modèle de régression / classification</option><option value="prevision">Prévision de série temporelle</option></select></label>
-          <button className="primary" onClick={go} disabled={!dispo || att}>{att ? "L'IA rédige…" : "✦ Interpréter"}</button></div>
+          <button className="primary" onClick={go} disabled={!dispo || att}>{att ? "L'IA rédige…" : <><Ic n="sparkles" m />Interpréter</>}</button></div>
         {!dispo && <div className="alerte warn">Aucun résultat disponible. <button className="lien" onClick={() => aller("predictions")}>Entraînez d&apos;abord un modèle →</button></div>}
         {err && <div className="alerte err" role="alert">{err}</div>}
       </div>
-      {S.interpretation && <div className="card ia"><h2>✦ Interprétation</h2><Md>{S.interpretation}</Md><MetaLigne m={meta} /></div>}
+      {S.interpretation && <div className="card ia"><h2><Ic n="sparkles" m />Interprétation</h2><Md>{S.interpretation}</Md><MetaLigne m={meta} /></div>}
     </>
   );
 }
@@ -198,10 +199,10 @@ function Carte({ d }: { d: Decision }) {
       <p><b>Justification (données) :</b> {d.justification}</p>
       <p className="muted"><b>Incertitude :</b> {d.incertitude}</p>
       {edit && <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Votre commentaire ou ajustement…" aria-label="Commentaire" />}
-      {!edit && d.note && <p className="note">📝 {d.note}</p>}
+      {!edit && d.note && <p className="note"><Ic n="note" m />{d.note}</p>}
       <div className="row">
         {edit ? (<><button className="primary" onClick={() => { majDecision(d.id, { titre, note, statut: "modifiee" }); setEdit(false); }}>Enregistrer</button><button onClick={() => setEdit(false)}>Annuler</button></>) : (<>
-          <button onClick={() => majDecision(d.id, { statut: "acceptee" })} disabled={d.statut === "acceptee"}>✓ Accepter</button><button onClick={() => setEdit(true)}>✎ Modifier</button><button className="danger" onClick={() => majDecision(d.id, { statut: "rejetee" })} disabled={d.statut === "rejetee"}>✕ Rejeter</button>
+          <button onClick={() => majDecision(d.id, { statut: "acceptee" })} disabled={d.statut === "acceptee"}><Ic n="check" m />Accepter</button><button onClick={() => setEdit(true)}><Ic n="pencil" m />Modifier</button><button className="danger" onClick={() => majDecision(d.id, { statut: "rejetee" })} disabled={d.statut === "rejetee"}><Ic n="x" m />Rejeter</button>
           {d.statut !== "proposee" && <button className="lien" onClick={() => majDecision(d.id, { statut: "proposee" })}>Remettre en attente</button>}</>)}
       </div>
     </article>

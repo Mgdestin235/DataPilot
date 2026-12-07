@@ -37,7 +37,7 @@ type Ctx = {
   S: Etat; vue: Vue; aller: (v: Vue) => void;
   projets: Projet[]; projetId: string; projet: Projet; creerProjet: (nom: string) => void; changerProjet: (id: string) => void; renommerProjet: (nom: string) => void; supprimerProjet: () => Promise<void>;
   base: Table | null; actif: Table | null; cols: Cols; contexte: Contexte | null;
-  importer: (f: File) => Promise<void>; chargerDemo: () => Promise<void>;
+  importer: (f: File) => Promise<void>; toutEffacer: () => Promise<void>;
   appliquerCorrections: (a: Action[]) => void; marquerRevu: () => void; setPropositions: (a: Action[] | null) => void;
   setPrep: (p: Partial<Prep>) => void; setFiltres: (f: Filtres) => void; setObjectif: (o: string) => void;
   lancerModele: (cible?: string, feats?: string[]) => ModelResult | null; lancerPrevision: (h?: number) => Prevision | null; marquerAnalyse: () => void;
@@ -86,6 +86,8 @@ export function Provider({ children }: { children: ReactNode }) {
     setChargementProjet(true);
     lsSet("dp_projet", projetId);
     idbGet<Etat>(`proj:${projetId}`).then((e) => {
+      // anciens projets contenant le jeu de démonstration (supprimé) : purgés
+      if (e?.fichier?.nom.includes("démonstration")) { idbDel(`proj:${projetId}`); e = undefined; }
       setS(e ? { ...etatVide(), ...e } : etatVide());
       pret.current = true;
       setChargementProjet(false);
@@ -148,11 +150,10 @@ export function Provider({ children }: { children: ReactNode }) {
       setS((s) => ({ ...s, imports: [log, ...s.imports].slice(0, 30), jalons: s.brut ? s.jalons : { collecte: "erreur" }, erreurs: { ...s.erreurs, collecte: log.detail } }));
     }
   };
-  const chargerDemo = async () => {
-    const txt = await (await fetch("/demo_ventes.csv")).text();
-    const f = new File([txt], "demo_ventes.csv", { type: "text/csv" });
-    const t = await lireFichier(f);
-    nouveauJeu(t, "demo_ventes.csv (démonstration)", "CSV", f.size);
+  const toutEffacer = async () => {
+    for (const p of projets) await idbDel(`proj:${p.id}`);
+    try { Object.keys(localStorage).filter((k) => k.startsWith("dp_")).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); } catch {}
+    location.reload();
   };
 
   // ---------------------------------------------------------------- Nettoyage / préparation
@@ -265,7 +266,7 @@ export function Provider({ children }: { children: ReactNode }) {
 
   const v: Ctx = {
     S, vue, aller, projets, projetId, projet, creerProjet, changerProjet, renommerProjet, supprimerProjet, base, actif, cols, contexte,
-    importer, chargerDemo, appliquerCorrections, marquerRevu, setPropositions, setPrep, setFiltres, setObjectif, lancerModele, lancerPrevision, marquerAnalyse,
+    importer, toutEffacer, appliquerCorrections, marquerRevu, setPropositions, setPrep, setFiltres, setObjectif, lancerModele, lancerPrevision, marquerAnalyse,
     genererDecisions, majDecision, setInsights, setInterpretation, sauverAnalyse, supprimerAnalyse, appelIA, poser, chargement, interrompre, viderConversation,
     modeleLlm, setModeleLlm, usage, chargementProjet, stockage, jalonner: jalon,
   };

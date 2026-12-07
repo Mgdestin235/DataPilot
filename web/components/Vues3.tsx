@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Ic } from "./Icon";
 import { exportExcel, exportPptx } from "@/lib/files";
 import { construireFaits, proposerDecisions } from "@/lib/facts";
 import { useApp, type Meta } from "@/lib/store";
@@ -51,7 +52,6 @@ export function Rapports() {
     };
     doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(30, 64, 175); doc.text(nomRapport, M, y + 6); y += 14;
     doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(100, 100, 100); doc.text(`DataPilot IA — ${new Date().toLocaleDateString("fr-FR")} — Période : ${serie.length ? `${serie[0].x} → ${serie[serie.length - 1].x}` : "n/d"}`, M, y); y += 8; doc.setTextColor(30, 30, 30);
-    if (S.fichier?.nom.includes("démonstration")) p("ATTENTION : rapport établi sur le jeu de démonstration (données fictives).", 10, true);
     if (sec.synthese) { h1("Synthèse exécutive"); p(texteSynth); p(synth ? `Rédigée avec ${meta?.modele ?? "l'IA"} à partir de résultats calculés par la plateforme.` : "Synthèse factuelle générée à partir des calculs (sans IA).", 8); }
     if (sec.kpi) { h1("Indicateurs clés"); tab(["Indicateur", "Valeur"], [["Enregistrements", actif.rows.length], ["Colonnes", actif.columns.length], ["Qualité des données", `${q.score} / 100`], ["Valeurs manquantes", q.manquantes], ["Doublons", q.doublons], ["Anomalies (IQR)", detecterAnomalies(actif, cols.numCols).reduce((s, a) => s + a.nombre, 0)]]); }
     if (sec.graph) {
@@ -72,15 +72,14 @@ export function Rapports() {
 
   return (
     <>
-      <Titre sous="Rapport professionnel : synthèse, indicateurs, graphiques, prévisions, risques et recommandations." actions={<><button className="primary" onClick={pdf}>⬇ PDF</button><button onClick={excel}>⬇ Excel</button><button onClick={() => exportPptx(nomRapport, S.objectif, texteSynth, S.interpretation, S.modele)}>⬇ PowerPoint</button></>}>Rapports et exports</Titre>
+      <Titre sous="Rapport professionnel : synthèse, indicateurs, graphiques, prévisions, risques et recommandations." actions={<><button className="primary" onClick={pdf}><Ic n="download" m />PDF</button><button onClick={excel}><Ic n="download" m />Excel</button><button onClick={() => exportPptx(nomRapport, S.objectif, texteSynth, S.interpretation, S.modele)}><Ic n="download" m />PowerPoint</button></>}>Rapports et exports</Titre>
       <div className="card">
         <label htmlFor="tr">Titre du rapport</label><input id="tr" type="text" value={titre} onChange={(e) => setTitre(e.target.value)} placeholder={`Rapport — ${projet.nom}`} />
         <div className="row" style={{ marginTop: 10 }}>{aff("synthese", "Synthèse")}{aff("kpi", "Indicateurs")}{aff("graph", "Graphiques")}{aff("stats", "Statistiques")}{aff("prevision", "Prévisions")}{aff("risques", "Risques")}{aff("reco", "Recommandations")}</div>
       </div>
       <article className="card rapport">
         <h2>{nomRapport}</h2>
-        {S.fichier?.nom.includes("démonstration") && <div className="alerte warn">Données de démonstration (fictives).</div>}
-        {sec.synthese && (<><h3>Synthèse exécutive</h3><Md>{texteSynth}</Md><div className="row"><button onClick={rediger} disabled={att}>{att ? "L'IA rédige…" : "✦ Rédiger la synthèse avec l'IA"}</button>{synth && <button className="lien" onClick={() => setSynth(null)}>Revenir à la synthèse factuelle</button>}</div>{err && <div className="alerte err" role="alert">{err}</div>}{synth && meta && <p className="muted">Rédigée par {meta.modele} à partir de résultats calculés.</p>}</>)}
+        {sec.synthese && (<><h3>Synthèse exécutive</h3><Md>{texteSynth}</Md><div className="row"><button onClick={rediger} disabled={att}>{att ? "L'IA rédige…" : <><Ic n="sparkles" m />Rédiger la synthèse avec l'IA</>}</button>{synth && <button className="lien" onClick={() => setSynth(null)}>Revenir à la synthèse factuelle</button>}</div>{err && <div className="alerte err" role="alert">{err}</div>}{synth && meta && <p className="muted">Rédigée par {meta.modele} à partir de résultats calculés.</p>}</>)}
         {sec.kpi && (<><h3>Indicateurs clés</h3><Tableau colonnes={["Indicateur", "Valeur"]} lignes={[["Enregistrements", actif.rows.length], ["Qualité", `${q.score} / 100`], ["Valeurs manquantes", q.manquantes], ["Doublons", q.doublons]]} /></>)}
         <div style={{ display: sec.graph ? "block" : "none" }}><h3>Graphiques</h3>
           <div ref={refEvol}>{serie.length > 1 ? <LineChart titre="Évolution" series={[{ nom: cols.target ?? "", points: serie }, ...(S.prevision ? [{ nom: "Prévision", pointille: true, points: [serie[serie.length - 1], ...S.prevision.prevues.map((p) => ({ x: p.x, y: p.y }))] }] : [])]} /> : null}</div>
@@ -100,7 +99,7 @@ export function Historique() {
   const { S, sauverAnalyse, supprimerAnalyse } = useApp();
   return (
     <>
-      <Titre sous="Analyses sauvegardées dans ce projet (stockage local du navigateur)." actions={<button className="primary" onClick={sauverAnalyse} disabled={!S.brut}>💾 Sauvegarder l&apos;analyse actuelle</button>}>Historique</Titre>
+      <Titre sous="Analyses sauvegardées dans ce projet (stockage local du navigateur)." actions={<button className="primary" onClick={sauverAnalyse} disabled={!S.brut}><Ic n="save" m />Sauvegarder l&apos;analyse actuelle</button>}>Historique</Titre>
       {!S.historique.length && <p className="muted">Aucune analyse sauvegardée pour le moment.</p>}
       {S.historique.map((a) => (
         <details className="hist" key={a.id}>
@@ -109,7 +108,7 @@ export function Historique() {
           {a.journal.length > 0 && <><b>Nettoyage :</b><ul>{a.journal.map((j, i) => <li key={i}>{j}</li>)}</ul></>}
           {a.insights && <><b>Insights :</b><Md>{a.insights}</Md></>}
           {a.interpretation && <><b>Interprétation :</b><Md>{a.interpretation}</Md></>}
-          <button className="danger" onClick={() => { if (confirm("Supprimer définitivement cette analyse sauvegardée ?")) supprimerAnalyse(a.id); }}>🗑️ Supprimer</button>
+          <button className="danger" onClick={() => { if (confirm("Supprimer définitivement cette analyse sauvegardée ?")) supprimerAnalyse(a.id); }}><Ic n="trash" m />Supprimer</button>
         </details>
       ))}
       {S.imports.length > 0 && (<><h2>Imports</h2><Tableau colonnes={["Date", "Fichier", "Statut", "Lignes"]} lignes={S.imports.map((i) => [new Date(i.date).toLocaleString("fr-FR"), i.nom, i.statut, i.lignes])} /></>)}
@@ -123,7 +122,7 @@ type TestRes = { ok: boolean; statut: string; message: string; diagnostic?: stri
 const LIB_STATUT: Record<string, string> = { connected: "Connecté", not_configured: "Non configuré", auth: "Authentification refusée", quota: "Quota / limite atteinte", timeout: "Délai dépassé", unavailable: "Service indisponible", bad_request: "Requête refusée", error: "Erreur" };
 
 export function Parametres() {
-  const { modeleLlm, setModeleLlm, usage } = useApp();
+  const { modeleLlm, setModeleLlm, usage, toutEffacer } = useApp();
   const [st, setSt] = useState<Statut | null>(null);
   const [modeles, setModeles] = useState<{ id: string; contexte: number | null }[] | null>(null);
   const [errM, setErrM] = useState<string | null>(null);
@@ -169,7 +168,7 @@ export function Parametres() {
         {test && (
           <div className={`alerte ${test.ok ? "ok" : "err"}`} role="status">
             <b>{test.message}</b>
-            <ul>{test.etapes.map((e) => <li key={e.etape}>{e.ok ? "✓" : "✗"} {e.etape}{e.detail ? ` — ${e.detail}` : ""}</li>)}</ul>
+            <ul>{test.etapes.map((e) => <li key={e.etape}>{e.ok ? <Ic n="check" m /> : <Ic n="x" m />}{e.etape}{e.detail ? ` — ${e.detail}` : ""}</li>)}</ul>
             {test.ok && <p>Modèle utilisé : <b>{test.modele}</b> · Latence : <b>{test.latenceMs} ms</b> · Jetons : <b>{test.usage?.total ?? "non fourni"}</b></p>}
             {test.diagnostic && <p><b>Diagnostic :</b> {test.diagnostic}</p>}
           </div>
@@ -177,6 +176,11 @@ export function Parametres() {
         <h3>Consommation (ce navigateur)</h3>
         <p>{usage.appels} appels IA · {usage.jetons.toLocaleString("fr-FR")} jetons comptabilisés (valeurs renvoyées par l&apos;API ; le coût réel est visible dans la console Groq).</p>
         {histo.length > 0 && (<><h3>Historique des tests</h3><Tableau colonnes={["Date", "Statut", "Modèle", "Latence (ms)", "Jetons", "Message"]} lignes={histo.map((h) => [new Date(h.date).toLocaleString("fr-FR"), LIB_STATUT[h.statut] ?? h.statut, h.modele ?? "—", h.latenceMs ?? "—", h.usage?.total ?? "—", h.message])} /></>)}
+      </section>
+      <section className="card">
+        <h2>Données locales</h2>
+        <p className="muted">Vos projets, fichiers importés, conversations et historiques sont stockés uniquement dans ce navigateur.</p>
+        <button className="danger" onClick={() => { if (confirm("Effacer DÉFINITIVEMENT tous les projets et toutes les données de ce navigateur ? Cette action est irréversible.")) toutEffacer(); }}><Ic n="trash" m />Effacer toutes les données locales</button>
       </section>
       <section className="card">
         <h2>Sécurité</h2>

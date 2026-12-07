@@ -1,5 +1,6 @@
 "use client";
 import ReactMarkdown from "react-markdown";
+import { Ic } from "./Icon";
 import remarkGfm from "remark-gfm";
 import { useState, type ReactNode } from "react";
 import type { Table } from "@/lib/data";
@@ -25,14 +26,14 @@ export const TableauDonnees = ({ t, max = 50 }: { t: Table; max?: number }) => <
 export function Vide({ titre, texte, action }: { titre: string; texte: string; action?: ReactNode }) {
   return (
     <div className="vide">
-      <div className="vide-ico" aria-hidden>📂</div>
+      <div className="vide-ico" aria-hidden><Ic n="folderopen" s={40} /></div>
       <h3>{titre}</h3><p className="muted">{texte}</p>{action}
     </div>
   );
 }
 export function VideDonnees({ texte = "Importez un fichier CSV, Excel ou JSON pour commencer." }: { texte?: string }) {
-  const { aller, chargerDemo } = useApp();
-  return <Vide titre="Aucune donnée dans ce projet" texte={texte} action={<div className="row" style={{ justifyContent: "center" }}><button className="primary" onClick={() => aller("collecte")}>Importer un fichier</button><button onClick={chargerDemo}>Charger le jeu de démonstration</button></div>} />;
+  const { aller } = useApp();
+  return <Vide titre="Aucune donnée dans ce projet" texte={texte} action={<div className="row" style={{ justifyContent: "center" }}><button className="primary" onClick={() => aller("collecte")}>Importer un fichier</button></div>} />;
 }
 
 export function Titre({ children, sous, actions }: { children: ReactNode; sous?: ReactNode; actions?: ReactNode }) {
@@ -87,7 +88,7 @@ export function Modal({ titre, onClose, children }: { titre: string; onClose: ()
   return (
     <div className="modal-fond" onClick={onClose} role="presentation">
       <div className="modal" role="dialog" aria-modal="true" aria-label={titre} onClick={(e) => e.stopPropagation()}>
-        <div className="row" style={{ justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>{titre}</h2><button onClick={onClose} aria-label="Fermer">✕</button></div>
+        <div className="row" style={{ justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>{titre}</h2><button onClick={onClose} aria-label="Fermer"><Ic n="x" /></button></div>
         {children}
       </div>
     </div>

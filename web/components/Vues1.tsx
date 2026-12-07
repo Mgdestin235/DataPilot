@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { Ic } from "./Icon";
 import { colType, type Action } from "@/lib/data";
 import { proposerDecisions } from "@/lib/facts";
 import { statutEtape, useApp, type EtapeId, type Vue } from "@/lib/store";
@@ -9,12 +10,12 @@ import { Donut, LineChart } from "@/components/charts";
 import { Badge, BarreFiltres, Modal, Tableau, TableauDonnees, Titre, VideDonnees, Vide } from "./Common";
 
 const ETAPES: { id: EtapeId; lib: string; ico: string; vue: Vue }[] = [
-  { id: "collecte", lib: "Collecte", ico: "🗄️", vue: "collecte" },
-  { id: "nettoyage", lib: "Nettoyage", ico: "🧹", vue: "qualite" },
-  { id: "preparation", lib: "Préparation", ico: "🧩", vue: "preparation" },
-  { id: "analyse", lib: "Analyse", ico: "📊", vue: "statistiques" },
-  { id: "prediction", lib: "Prédiction", ico: "🔮", vue: "predictions" },
-  { id: "decision", lib: "Décision", ico: "🎯", vue: "decision" },
+  { id: "collecte", lib: "Collecte", ico: "database", vue: "collecte" },
+  { id: "nettoyage", lib: "Nettoyage", ico: "eraser", vue: "qualite" },
+  { id: "preparation", lib: "Préparation", ico: "puzzle", vue: "preparation" },
+  { id: "analyse", lib: "Analyse", ico: "chart", vue: "statistiques" },
+  { id: "prediction", lib: "Prédiction", ico: "trend", vue: "predictions" },
+  { id: "decision", lib: "Décision", ico: "target", vue: "decision" },
 ];
 const LIB_STATUT = { non_commencee: "Non commencée", en_cours: "En cours", terminee: "Terminée", erreur: "Erreur" } as const;
 
@@ -27,7 +28,7 @@ export function Stepper() {
         return (
           <div className="step-w" role="listitem" key={e.id}>
             <button className={`step st-${st}`} onClick={() => aller(e.vue)} title={S.erreurs[e.id] ?? LIB_STATUT[st]}>
-              <span className="step-ico" aria-hidden>{e.ico}{st === "terminee" && <b className="coche">✓</b>}{st === "erreur" && <b className="coche rouge">!</b>}</span>
+              <span className="step-ico" aria-hidden><Ic n={e.ico} s={22} />{st === "terminee" && <b className="coche"><Ic n="check" s={11} /></b>}{st === "erreur" && <b className="coche rouge">!</b>}</span>
               <span className="step-lib">{e.lib}</span><small>{LIB_STATUT[st]}</small>
             </button>
             {i < ETAPES.length - 1 && <span className="step-sep" aria-hidden>›</span>}
@@ -47,7 +48,7 @@ export function Dashboard() {
   const an = useMemo(() => (actif ? detecterAnomalies(actif, cols.numCols) : []), [actif, cols.numCols]);
   const serie = useMemo(() => (actif && cols.dateCol && cols.target ? serieMensuelle(actif, cols.dateCol, cols.target) : []), [actif, cols]);
   const dec = useMemo(() => (contexte ? proposerDecisions(contexte) : []), [contexte]);
-  if (!base || !actif || !q) return (<><Titre sous="Synthèse des données et analyses de votre projet.">Bonjour 👋</Titre><Stepper /><VideDonnees /></>);
+  if (!base || !actif || !q) return (<><Titre sous="Synthèse des données et analyses de votre projet.">Bonjour</Titre><Stepper /><VideDonnees /></>);
 
   const periode = serie.length ? `${serie[0].x} → ${serie[serie.length - 1].x}` : "période non déterminée (pas de colonne date)";
   const dim = cols.regionCol ?? cols.produitCol ?? cols.catCols[0] ?? null;
@@ -62,17 +63,17 @@ export function Dashboard() {
   const tendance = variationPct(serie);
 
   const kpis: Kpi[] = [
-    { id: "jeux", titre: "Jeux de données importés", valeur: String(nImports), sous: S.fichier ? S.fichier.nom : "", ico: "🗄️", ton: "neutre",
+    { id: "jeux", titre: "Jeux de données importés", valeur: String(nImports), sous: S.fichier ? S.fichier.nom : "", ico: "database", ton: "neutre",
       detail: { provenance: "Journal d'import du projet (fichiers acceptés après validation).", periode: S.fichier ? `Importé le ${new Date(S.fichier.importeLe).toLocaleString("fr-FR")}` : "—", methode: "Nombre d'imports réussis enregistrés dans ce projet.", extra: <Tableau colonnes={["Date", "Fichier", "Statut", "Lignes"]} lignes={S.imports.map((i) => [new Date(i.date).toLocaleString("fr-FR"), i.nom, i.statut, i.lignes])} /> } },
-    { id: "enr", titre: "Enregistrements disponibles", valeur: actif.rows.length.toLocaleString("fr-FR"), sous: actif.rows.length !== base.rows.length ? `sur ${base.rows.length} (filtres actifs)` : `${base.columns.length} colonnes`, ico: "🧾", ton: "neutre",
+    { id: "enr", titre: "Enregistrements disponibles", valeur: actif.rows.length.toLocaleString("fr-FR"), sous: actif.rows.length !== base.rows.length ? `sur ${base.rows.length} (filtres actifs)` : `${base.columns.length} colonnes`, ico: "receipt", ton: "neutre",
       detail: { provenance: `Fichier « ${S.fichier?.nom} »${S.propre ? " après nettoyage validé" : " (données brutes)"}.`, periode, methode: "Nombre de lignes du jeu de données après application des filtres globaux." } },
-    { id: "qual", titre: "Qualité des données", valeur: `${q.score} %`, sous: q.score >= 90 ? "Bonne qualité" : q.score >= 70 ? "À améliorer" : "Qualité insuffisante", ico: "🛡️", ton: q.score >= 90 ? "ok" : "warn",
+    { id: "qual", titre: "Qualité des données", valeur: `${q.score} %`, sous: q.score >= 90 ? "Bonne qualité" : q.score >= 70 ? "À améliorer" : "Qualité insuffisante", ico: "shield", ton: q.score >= 90 ? "ok" : "warn",
       detail: { provenance: "Contrôle automatique des colonnes du jeu de données courant.", periode, methode: q.methode, extra: <Tableau colonnes={["Type", "Colonne", "Détail", "Gravité"]} lignes={q.problemes.map((p) => [p.type, p.colonne ?? "—", p.detail, p.gravite])} /> } },
-    { id: "mod", titre: "Modèles prédictifs validés", valeur: `${modValides + prevValide}`, sous: nMod ? `${nMod} modèle(s) entraîné(s)` : "Aucun modèle entraîné", ico: "🧠", ton: "ia",
+    { id: "mod", titre: "Modèles prédictifs validés", valeur: `${modValides + prevValide}`, sous: nMod ? `${nMod} modèle(s) entraîné(s)` : "Aucun modèle entraîné", ico: "brain", ton: "ia",
       detail: { provenance: "Modèles entraînés localement dans le navigateur (RandomForest, Holt).", periode: S.prevision?.periodeEntrainement ?? "—", methode: "Validé = régression R² ≥ 0,5 ou classification exactitude ≥ 0,7 ; prévision MAPE de validation ≤ 20 %. Les seuils sont indicatifs.", extra: <Tableau colonnes={["Modèle", "Métriques"]} lignes={[...(S.modele ? [["RandomForest — " + S.modele.cible, Object.entries(S.modele.metriques).map(([k, v]) => `${k}: ${v}`).join(" · ")]] : []), ...(S.prevision ? [[S.prevision.modele, Object.entries(S.prevision.metriques).map(([k, v]) => `${k}: ${v}`).join(" · ")]] : [])]} /> } },
-    { id: "ana", titre: "Dernière analyse réalisée", valeur: S.analyseLe ? new Date(S.analyseLe).toLocaleDateString("fr-FR") : "Aucune", sous: S.analyseLe ? new Date(S.analyseLe).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "Lancez une analyse", ico: "🕒", ton: "neutre",
+    { id: "ana", titre: "Dernière analyse réalisée", valeur: S.analyseLe ? new Date(S.analyseLe).toLocaleDateString("fr-FR") : "Aucune", sous: S.analyseLe ? new Date(S.analyseLe).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "Lancez une analyse", ico: "clock", ton: "neutre",
       detail: { provenance: "Date de la dernière analyse statistique ou IA lancée dans ce projet.", periode, methode: "Horodatage enregistré lors de « Lancer l'analyse » ou d'une analyse demandée à l'assistant." } },
-    { id: "ano", titre: "Anomalies détectées", valeur: String(nAn), sous: nAn ? `${an.length} colonne(s) concernée(s)` : "Aucune valeur atypique", ico: "⚠️", ton: nAn ? "warn" : "ok",
+    { id: "ano", titre: "Anomalies détectées", valeur: String(nAn), sous: nAn ? `${an.length} colonne(s) concernée(s)` : "Aucune valeur atypique", ico: "alert", ton: nAn ? "warn" : "ok",
       detail: { provenance: "Détection sur les colonnes numériques du jeu filtré.", periode, methode: "Règle IQR : valeur < Q1 − 1,5×IQR ou > Q3 + 1,5×IQR. Une valeur atypique n'est pas forcément une erreur.", extra: <Tableau colonnes={["Colonne", "Nombre", "Seuil bas", "Seuil haut", "Exemples (ligne : valeur)"]} lignes={an.map((a) => [a.colonne, a.nombre, a.seuilBas, a.seuilHaut, a.exemples.map((e) => `${e.ligne} : ${e.valeur}`).join(" ; ")])} /> } },
   ];
   const constats = dec.filter((d) => d.type === "constat").slice(0, 3), risques = dec.filter((d) => d.type === "risque").slice(0, 3);
@@ -85,7 +86,7 @@ export function Dashboard() {
       <div className="kpis">
         {kpis.map((k) => (
           <button key={k.id} className="kpi card" onClick={() => setKpi(k)} aria-label={`${k.titre} : ${k.valeur}. Voir le détail`}>
-            <span className={`kpi-ico t-${k.ton}`} aria-hidden>{k.ico}</span>
+            <span className={`kpi-ico t-${k.ton}`} aria-hidden><Ic n={k.ico} s={20} /></span>
             <span className="kpi-t">{k.titre}</span><b className="kpi-v">{k.valeur}</b><small className={`s-${k.ton}`}>{k.sous}</small>
           </button>
         ))}
@@ -129,23 +130,21 @@ function Panneau({ titre, ton, items, vide, action }: { titre: string; ton: "ok"
 
 // ---------------------------------------------------------------- Collecte
 export function Collecte() {
-  const { S, base, importer, chargerDemo } = useApp();
+  const { S, base, importer } = useApp();
   const [survol, setSurvol] = useState(false);
   const t = S.brut;
   return (
     <>
       <Titre sous="Importez vos fichiers CSV, Excel (.xlsx) ou JSON. Ils restent dans votre navigateur.">Collecte des données</Titre>
       <div className={`depot card ${survol ? "survol" : ""}`} onDragOver={(e) => { e.preventDefault(); setSurvol(true); }} onDragLeave={() => setSurvol(false)} onDrop={(e) => { e.preventDefault(); setSurvol(false); const f = e.dataTransfer.files[0]; if (f) importer(f); }}>
-        <div className="vide-ico" aria-hidden>⬆️</div>
+        <div className="vide-ico" aria-hidden><Ic n="upload" s={40} /></div>
         <p><b>Glissez un fichier ici</b> ou</p>
         <div className="row" style={{ justifyContent: "center" }}>
           <label className="btn primary">Choisir un fichier<input type="file" accept=".csv,.xlsx,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importer(f); e.target.value = ""; }} /></label>
-          <button onClick={chargerDemo}>Charger le jeu de démonstration</button>
         </div>
-        <p className="muted">Maximum 15 Mo · 200 000 lignes · 200 colonnes. Le jeu de démonstration est un exemple fictif, signalé comme tel.</p>
+        <p className="muted">Maximum 15 Mo · 200 000 lignes · 200 colonnes.</p>
       </div>
       {S.erreurs.collecte && <div className="alerte err" role="alert">Import refusé : {S.erreurs.collecte}</div>}
-      {S.fichier?.nom.includes("démonstration") && <div className="alerte warn">Ce projet utilise le jeu de <b>démonstration (données fictives)</b> — les résultats ne reflètent pas une activité réelle.</div>}
       {t && base && (
         <>
           <h2>Aperçu et colonnes détectées</h2>
@@ -155,7 +154,7 @@ export function Collecte() {
           <TableauDonnees t={t} max={20} />
         </>
       )}
-      {S.imports.length > 0 && (<><h2>Suivi des imports</h2><Tableau colonnes={["Date", "Fichier", "Format", "Taille", "Lignes", "Statut", "Détail"]} lignes={S.imports.map((i) => [new Date(i.date).toLocaleString("fr-FR"), i.nom, i.format, `${(i.taille / 1024).toFixed(1)} Ko`, i.lignes, i.statut === "ok" ? "✓ OK" : "✗ Erreur", i.detail])} /></>)}
+      {S.imports.length > 0 && (<><h2>Suivi des imports</h2><Tableau colonnes={["Date", "Fichier", "Format", "Taille", "Lignes", "Statut", "Détail"]} lignes={S.imports.map((i) => [new Date(i.date).toLocaleString("fr-FR"), i.nom, i.format, `${(i.taille / 1024).toFixed(1)} Ko`, i.lignes, i.statut === "ok" ? "OK" : "Erreur", i.detail])} /></>)}
     </>
   );
 }
@@ -213,8 +212,8 @@ export function Qualite() {
       )}
       {err && <div className="alerte err" role="alert">{err}</div>}
       <div className="row">
-        <button className="primary" disabled={!choisies.length} onClick={() => { appliquerCorrections(choisies); setCoche(new Set()); setPropositions(null); }}>✅ Appliquer {choisies.length} correction(s) approuvée(s)</button>
-        <button onClick={demanderIA} disabled={ia}>{ia ? "L'IA examine…" : "✦ Propositions de l'IA"}</button>
+        <button className="primary" disabled={!choisies.length} onClick={() => { appliquerCorrections(choisies); setCoche(new Set()); setPropositions(null); }}><Ic n="check" m />Appliquer {choisies.length} correction(s) approuvée(s)</button>
+        <button onClick={demanderIA} disabled={ia}>{ia ? "L'IA examine…" : <><Ic n="sparkles" m />Propositions de l'IA</>}</button>
         <button onClick={marquerRevu}>Marquer comme revu sans correction</button>
       </div>
       {S.journal.length > 0 && (<><h2>Journal des transformations</h2><ul>{S.journal.map((j, i) => <li key={i}>{j}</li>)}</ul></>)}
@@ -245,7 +244,7 @@ export function Preparation() {
         </div>
         <label>Variables explicatives du modèle de régression / classification</label>
         <div className="row">{feats.map((c) => <label key={c} className="inline"><input type="checkbox" checked={p.features.includes(c)} onChange={(e) => setPrep({ features: e.target.checked ? [...p.features, c] : p.features.filter((f) => f !== c) })} />{c}</label>)}</div>
-        <div className="row"><button className="primary" onClick={() => setPrep({ confirmee: true })} disabled={!cols.target}>✅ Confirmer la préparation</button>{p.confirmee && <Badge type="ok">Préparation confirmée</Badge>}{!cols.dateCol && <Badge type="warn">Sans date : pas de série temporelle ni de prévision</Badge>}</div>
+        <div className="row"><button className="primary" onClick={() => setPrep({ confirmee: true })} disabled={!cols.target}><Ic n="check" m />Confirmer la préparation</button>{p.confirmee && <Badge type="ok">Préparation confirmée</Badge>}{!cols.dateCol && <Badge type="warn">Sans date : pas de série temporelle ni de prévision</Badge>}</div>
       </div>
       {serie.length > 0 && (<><h2>Série mensuelle obtenue</h2><p className="muted">{serie.length} périodes · {serie[0].x} → {serie[serie.length - 1].x} · variation récente {variationPct(serie) ?? "n/d"} % · moyenne {r1(serie.reduce((s, x) => s + x.y, 0) / serie.length)}</p><Tableau colonnes={["Période", cols.target ?? ""]} lignes={serie.map((s) => [s.x, s.y])} max={36} /></>)}
     </>

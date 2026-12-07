@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Ic } from "./Icon";
 import { useApp, type Vue } from "@/lib/store";
 import { Assistant } from "./Assistant";
 import { Modal } from "./Common";
@@ -8,19 +9,19 @@ import { Statistiques, Visualisation, Predictions, Interpretation, Decision } fr
 import { Rapports, Historique, Parametres } from "./Vues3";
 
 const NAV: { id: Vue; ico: string; lib: string }[] = [
-  { id: "dashboard", ico: "🏠", lib: "Tableau de bord" },
-  { id: "collecte", ico: "🗄️", lib: "Collecte des données" },
-  { id: "qualite", ico: "🧹", lib: "Qualité et nettoyage" },
-  { id: "preparation", ico: "🧩", lib: "Préparation des données" },
-  { id: "statistiques", ico: "📊", lib: "Analyse statistique" },
-  { id: "visualisation", ico: "📈", lib: "Visualisation" },
-  { id: "predictions", ico: "🔮", lib: "Prédictions IA" },
-  { id: "interpretation", ico: "🧠", lib: "Interprétation" },
-  { id: "decision", ico: "🎯", lib: "Aide à la décision" },
-  { id: "assistant", ico: "💬", lib: "Assistant DataPilot IA" },
-  { id: "rapports", ico: "📄", lib: "Rapports et exports" },
-  { id: "historique", ico: "🕘", lib: "Historique" },
-  { id: "parametres", ico: "⚙️", lib: "Paramètres" },
+  { id: "dashboard", ico: "home", lib: "Tableau de bord" },
+  { id: "collecte", ico: "database", lib: "Collecte des données" },
+  { id: "qualite", ico: "eraser", lib: "Qualité et nettoyage" },
+  { id: "preparation", ico: "puzzle", lib: "Préparation des données" },
+  { id: "statistiques", ico: "chart", lib: "Analyse statistique" },
+  { id: "visualisation", ico: "line", lib: "Visualisation" },
+  { id: "decision", ico: "target", lib: "Aide à la décision" },
+  { id: "predictions", ico: "trend", lib: "Prédictions IA" },
+  { id: "interpretation", ico: "brain", lib: "Interprétation" },
+  { id: "assistant", ico: "message", lib: "Assistant DataPilot IA" },
+  { id: "rapports", ico: "file", lib: "Rapports et exports" },
+  { id: "historique", ico: "history", lib: "Historique" },
+  { id: "parametres", ico: "settings", lib: "Paramètres" },
 ];
 
 export function Shell() {
@@ -28,7 +29,7 @@ export function Shell() {
   const [reduit, setReduit] = useState(false);
   const [menu, setMenu] = useState(false);
   const [panneau, setPanneau] = useState(true);
-  const [largeur, setLargeur] = useState(360);
+  const [largeur, setLargeur] = useState(290);
   const [theme, setTheme] = useState<"auto" | "light" | "dark">("auto");
   const [aide, setAide] = useState(false);
   const drag = useRef(false);
@@ -36,7 +37,7 @@ export function Shell() {
   useEffect(() => {
     try {
       setReduit(localStorage.getItem("dp_reduit") === "1");
-      setLargeur(Number(localStorage.getItem("dp_larg")) || 360);
+      setLargeur(Number(localStorage.getItem("dp_larg2")) || 290);
       setPanneau(localStorage.getItem("dp_panneau") !== "0");
       setTheme((localStorage.getItem("dp_theme") as "auto" | "light" | "dark") || "auto");
     } catch {}
@@ -44,8 +45,8 @@ export function Shell() {
   useEffect(() => { document.documentElement.dataset.theme = theme === "auto" ? "" : theme; try { localStorage.setItem("dp_theme", theme); } catch {} }, [theme]);
   useEffect(() => { try { localStorage.setItem("dp_reduit", reduit ? "1" : "0"); localStorage.setItem("dp_panneau", panneau ? "1" : "0"); } catch {} }, [reduit, panneau]);
   useEffect(() => {
-    const move = (e: PointerEvent) => { if (drag.current) setLargeur(Math.max(300, Math.min(640, window.innerWidth - e.clientX))); };
-    const up = () => { if (drag.current) { drag.current = false; document.body.style.userSelect = ""; try { localStorage.setItem("dp_larg", String(largeur)); } catch {} } };
+    const move = (e: PointerEvent) => { if (drag.current) setLargeur(Math.max(250, Math.min(560, window.innerWidth - e.clientX))); };
+    const up = () => { if (drag.current) { drag.current = false; document.body.style.userSelect = ""; try { localStorage.setItem("dp_larg2", String(largeur)); } catch {} } };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
   }, [largeur]);
@@ -63,11 +64,11 @@ export function Shell() {
       <a className="skip" href="#contenu">Aller au contenu</a>
       {menu && <div className="voile" onClick={() => setMenu(false)} />}
       <aside className={`side ${menu ? "ouvert" : ""}`} aria-label="Navigation principale">
-        <div className="logo"><span className="logo-ico" aria-hidden>▮▮</span><div className="logo-txt"><b>DataPilot <em>IA</em></b><small>Données • Analyse • Prédiction • Décision</small></div></div>
+        <div className="logo"><span className="logo-ico" aria-hidden><Ic n="chart" s={22} /></span><div className="logo-txt"><b>DataPilot <em>IA</em></b><small>Données • Analyse • Prédiction • Décision</small></div></div>
         <nav>
           {NAV.map((n) => (
             <button key={n.id} className={`nav ${vue === n.id ? "on" : ""}`} onClick={() => aller(n.id)} title={n.lib} aria-current={vue === n.id ? "page" : undefined}>
-              <span className="nav-ico" aria-hidden>{n.ico}</span><span className="nav-lib">{n.lib}</span>
+              <span className="nav-ico" aria-hidden><Ic n={n.ico} s={19} /></span><span className="nav-lib">{n.lib}</span>
             </button>
           ))}
         </nav>
@@ -79,9 +80,9 @@ export function Shell() {
 
       <div className="centre">
         <header className="top">
-          <button className="burger" onClick={() => setMenu(true)} aria-label="Ouvrir le menu">☰</button>
+          <button className="burger" onClick={() => setMenu(true)} aria-label="Ouvrir le menu"><Ic n="menu" /></button>
           <div className="projet-sel">
-            <span aria-hidden>📁</span>
+            <Ic n="folder" />
             <label className="sr" htmlFor="projet">Projet en cours</label>
             <select id="projet" value={projetId} onChange={(e) => changerProjet(e.target.value)}>{projets.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}</select>
           </div>
@@ -89,10 +90,10 @@ export function Shell() {
           <button className="mini" onClick={() => { const n = prompt("Renommer le projet :", projet.nom); if (n) renommerProjet(n); }}>Renommer</button>
           <button className="mini danger" onClick={() => { if (confirm(`Supprimer définitivement le projet « ${projet.nom} » et toutes ses données locales ? Cette action est irréversible.`)) supprimerProjet(); }}>Supprimer</button>
           <span style={{ flex: 1 }} />
-          <button className="icone" onClick={() => aller("decision")} aria-label={`${alertes} alertes`} title="Risques à examiner">🔔{alertes > 0 && <b className="pastille">{alertes}</b>}</button>
+          <button className="icone" onClick={() => aller("decision")} aria-label={`${alertes} alertes`} title="Risques à examiner"><Ic n="bell" />{alertes > 0 && <b className="pastille">{alertes}</b>}</button>
           <button className="icone" onClick={() => setAide(true)} aria-label="Aide" title="Aide">?</button>
-          <button className="icone" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Basculer clair/sombre" title="Thème clair / sombre">{theme === "dark" ? "☀️" : "🌙"}</button>
-          {!panneau && !pleinEcran && <button className="mini primary" onClick={() => setPanneau(true)}>✦ Assistant</button>}
+          <button className="icone" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Basculer clair/sombre" title="Thème clair / sombre">{theme === "dark" ? <Ic n="sun" /> : <Ic n="moon" />}</button>
+          {!panneau && !pleinEcran && <button className="mini primary" onClick={() => setPanneau(true)}><Ic n="sparkles" m />Assistant</button>}
         </header>
         <main id="contenu" className="contenu" tabIndex={-1}>
           {chargementProjet ? <div className="skeleton" aria-busy="true" role="status">Chargement du projet…</div> : rendu}
@@ -105,7 +106,7 @@ export function Shell() {
           <div className="panneau"><Assistant onClose={() => setPanneau(false)} /></div>
         </>
       )}
-      {!pleinEcran && <button className="fab" onClick={() => aller("assistant")} aria-label="Ouvrir l'assistant">✦</button>}
+      {!pleinEcran && <button className="fab" onClick={() => aller("assistant")} aria-label="Ouvrir l'assistant"><Ic n="sparkles" s={24} /></button>}
       {aide && (
         <Modal titre="Aide rapide" onClose={() => setAide(false)}>
           <ol><li><b>Collecte</b> : importez un CSV, Excel ou JSON.</li><li><b>Qualité</b> : examinez le rapport, approuvez les corrections.</li><li><b>Préparation</b> : confirmez date et variable cible.</li><li><b>Analyse / Visualisation</b> : statistiques et graphiques filtrables.</li><li><b>Prédictions</b> : modèles locaux (régression, classification, séries temporelles, anomalies).</li><li><b>Décision</b> : acceptez, modifiez ou rejetez les recommandations.</li><li><b>Assistant</b> : l&apos;IA explique des résultats calculés par la plateforme.</li></ol>

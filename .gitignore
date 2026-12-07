@@ -5,3 +5,27 @@ __pycache__/
 !demo_*.xlsx
 .env
 historique_local.json
+
+# backup
+node_modules/
+.next/
+dist/
+build/
+.venv/
+venv/
+.dart_tool/
+.gradle/
+.expo/
+.vercel/
+.env.*
+*.log
+*.apk
+*.aab
+*.zip
+*.mp4
+*.mov
+local.properties
+*.keystore
+*.jks
+*.pem
+.DS_Store

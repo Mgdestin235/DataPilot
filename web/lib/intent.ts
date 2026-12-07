@@ -2,14 +2,14 @@
 export type Scope = "analyse" | "baisse" | "facteurs" | "prevision" | "comparaison" | "decisions" | "rapport" | "anomalies" | "libre";
 
 export const COMMANDES: { id: Scope; icone: string; libelle: string; question: string }[] = [
-  { id: "analyse", icone: "📊", libelle: "Analyse mes données de ventes", question: "Analyse mes données et donne les principaux constats." },
-  { id: "baisse", icone: "📉", libelle: "Explique la baisse des performances", question: "Explique la baisse éventuelle des performances à partir des données." },
-  { id: "facteurs", icone: "🧬", libelle: "Quels facteurs influencent les résultats ?", question: "Quels facteurs influencent le plus la variable cible ?" },
-  { id: "prevision", icone: "🔮", libelle: "Prédis les ventes des 3 prochains mois", question: "Commente la prévision à 3 mois et sa fiabilité." },
-  { id: "comparaison", icone: "🗺️", libelle: "Compare les performances par région", question: "Compare les performances par région (ou par catégorie principale)." },
-  { id: "anomalies", icone: "⚠️", libelle: "Détecte les anomalies", question: "Quelles anomalies ou valeurs atypiques sont détectées ?" },
-  { id: "decisions", icone: "🎯", libelle: "Propose 3 décisions prioritaires", question: "Propose trois décisions prioritaires justifiées par les données." },
-  { id: "rapport", icone: "📄", libelle: "Génère un rapport pour la direction", question: "Rédige la synthèse exécutive pour la direction." },
+  { id: "analyse", icone: "chart", libelle: "Analyse mes données de ventes", question: "Analyse mes données et donne les principaux constats." },
+  { id: "baisse", icone: "down", libelle: "Explique la baisse des performances", question: "Explique la baisse éventuelle des performances à partir des données." },
+  { id: "facteurs", icone: "activity", libelle: "Quels facteurs influencent les résultats ?", question: "Quels facteurs influencent le plus la variable cible ?" },
+  { id: "prevision", icone: "trend", libelle: "Prédis les ventes des 3 prochains mois", question: "Commente la prévision à 3 mois et sa fiabilité." },
+  { id: "comparaison", icone: "map", libelle: "Compare les performances par région", question: "Compare les performances par région (ou par catégorie principale)." },
+  { id: "anomalies", icone: "alert", libelle: "Détecte les anomalies", question: "Quelles anomalies ou valeurs atypiques sont détectées ?" },
+  { id: "decisions", icone: "target", libelle: "Propose 3 décisions prioritaires", question: "Propose trois décisions prioritaires justifiées par les données." },
+  { id: "rapport", icone: "file", libelle: "Génère un rapport pour la direction", question: "Rédige la synthèse exécutive pour la direction." },
 ];
 
 const REGLES: [RegExp, Scope][] = [
